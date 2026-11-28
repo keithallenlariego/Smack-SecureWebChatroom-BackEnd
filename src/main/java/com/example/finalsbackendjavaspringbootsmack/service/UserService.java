@@ -8,6 +8,7 @@ import com.example.finalsbackendjavaspringbootsmack.dto.ProfileRequest;
 import com.example.finalsbackendjavaspringbootsmack.entity.User;
 import com.example.finalsbackendjavaspringbootsmack.exception.BadRequestException;
 import com.example.finalsbackendjavaspringbootsmack.exception.ResourceNotFoundException;
+import com.example.finalsbackendjavaspringbootsmack.repository.ChatRoomRepository;
 import com.example.finalsbackendjavaspringbootsmack.repository.UserRepository;
 
 @Service
@@ -15,6 +16,9 @@ public class UserService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ChatRoomRepository chatRoomRepository;
 
     // R - Read any user's public profile
     public User getUserById(Long id) {
@@ -42,6 +46,9 @@ public class UserService {
     // D - Delete the logged-in user's account
     @Transactional
     public String deleteAccount(User user) {
+        if (chatRoomRepository.existsByOwner(user)) {
+            throw new BadRequestException("Delete the rooms you own before deleting your account.");
+        }
         userRepository.delete(user);
         return "Your account is successfully deleted!";
     }
