@@ -1,0 +1,48 @@
+package com.example.finalsbackendjavaspringbootsmack.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.finalsbackendjavaspringbootsmack.dto.ProfileRequest;
+import com.example.finalsbackendjavaspringbootsmack.entity.User;
+import com.example.finalsbackendjavaspringbootsmack.exception.BadRequestException;
+import com.example.finalsbackendjavaspringbootsmack.exception.ResourceNotFoundException;
+import com.example.finalsbackendjavaspringbootsmack.repository.UserRepository;
+
+@Service
+public class UserService {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    // R - Read any user's public profile
+    public User getUserById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User " + id + " does not exist!"));
+    }
+
+    // U - Update the logged-in user's profile and dashboard settings
+    public User updateProfile(User user, ProfileRequest request) {
+        if (request.getDisplayName() != null && request.getDisplayName().length() > 50) {
+            throw new BadRequestException("Display name can be at most 50 characters.");
+        }
+        if (request.getBio() != null && request.getBio().length() > 255) {
+            throw new BadRequestException("Bio can be at most 255 characters.");
+        }
+        if (request.getDashboardTheme() != null && request.getDashboardTheme().length() > 20) {
+            throw new BadRequestException("Dashboard theme can be at most 20 characters.");
+        }
+
+        user.updateProfile(request.getDisplayName(), request.getBio());
+        user.updateDashboardSettings(request.getDashboardTheme());
+        return userRepository.save(user);
+    }
+
+    // D - Delete the logged-in user's account
+    @Transactional
+    public String deleteAccount(User user) {
+        userRepository.delete(user);
+        return "Your account is successfully deleted!";
+    }
+}
