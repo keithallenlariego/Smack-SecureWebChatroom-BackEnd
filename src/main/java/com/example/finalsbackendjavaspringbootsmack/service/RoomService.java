@@ -2,7 +2,9 @@ package com.example.finalsbackendjavaspringbootsmack.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -10,18 +12,24 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.finalsbackendjavaspringbootsmack.dto.RoomRequest;
 import com.example.finalsbackendjavaspringbootsmack.entity.ChatRoom;
+import com.example.finalsbackendjavaspringbootsmack.entity.Role;
+import com.example.finalsbackendjavaspringbootsmack.entity.RoomMembership;
 import com.example.finalsbackendjavaspringbootsmack.entity.User;
 import com.example.finalsbackendjavaspringbootsmack.entity.Visibility;
 import com.example.finalsbackendjavaspringbootsmack.exception.BadRequestException;
 import com.example.finalsbackendjavaspringbootsmack.exception.ForbiddenException;
 import com.example.finalsbackendjavaspringbootsmack.exception.ResourceNotFoundException;
 import com.example.finalsbackendjavaspringbootsmack.repository.ChatRoomRepository;
+import com.example.finalsbackendjavaspringbootsmack.repository.RoomMembershipRepository;
 
 @Service
 public class RoomService {
 
     @Autowired
     private ChatRoomRepository chatRoomRepository;
+
+    @Autowired
+    private RoomMembershipRepository membershipRepository;
 
     // C - Create (use case: Create Chat Room). The logged-in user becomes the owner.
     @Transactional
@@ -42,15 +50,29 @@ public class RoomService {
         room.setDescription(request.getDescription());
         room.changeVisibility(request.getVisibility() == null ? Visibility.PRIVATE : request.getVisibility());
         room.setCreatedAt(LocalDateTime.now());
-        return chatRoomRepository.save(room);
+        ChatRoom savedRoom = chatRoomRepository.save(room);
+
+        // The creator is the first member, with the OWNER role.
+        RoomMembership ownerMembership = new RoomMembership();
+        ownerMembership.setRoom(savedRoom);
+        ownerMembership.setUser(owner);
+        ownerMembership.changeRole(Role.OWNER);
+        ownerMembership.setJoinedAt(LocalDateTime.now());
+        membershipRepository.save(ownerMembership);
+
+        return savedRoom;
     }
 
     // R - Read. Shows public rooms plus the rooms the user belongs to.
     // With joinedOnly = true it only shows the rooms the user belongs to.
     public List<ChatRoom> getRooms(User user, boolean joinedOnly) {
+        Set<Long> joinedRoomIds = new HashSet<>();
+        for (RoomMembership membership : membershipRepository.findByUser_UserId(user.getUserId())) {
+            joinedRoomIds.add(membership.getRoom().getRoomId());
+        }
         List<ChatRoom> result = new ArrayList<>();
         for (ChatRoom room : chatRoomRepository.findAll()) {
-            boolean joined = room.getOwner().getUserId().equals(user.getUserId());
+            boolean joined = joinedRoomIds.contains(room.getRoomId());
             boolean visible = joined || room.getVisibility() == Visibility.PUBLIC;
             if (joinedOnly ? joined : visible) {
                 result.add(room);
@@ -96,6 +118,7 @@ public class RoomService {
     public String deleteRoom(Long id, User owner) {
         ChatRoom room = findRoom(id);
         requireOwner(room, owner);
+        membershipRepository.deleteByRoom(room);
         chatRoomRepository.delete(room);
         return "Room " + id + " is successfully deleted!";
     }
@@ -111,11 +134,11 @@ public class RoomService {
         if (room.getVisibility() == Visibility.PUBLIC) {
             return true;
         }
-        return room.getOwner().getUserId().equals(user.getUserId());
+        return membershipRepository.existsByRoomAndUser(room, user);
     }
 
     public boolean isOwner(ChatRoom room, User user) {
-        return room.getOwner().getUserId().equals(user.getUserId());
+        return membershipRepository.findByRoomAndUser(room, user).map(RoomMembership::isOwner).orElse(false);
     }
 
     public void requireOwner(ChatRoom room, User user) {
