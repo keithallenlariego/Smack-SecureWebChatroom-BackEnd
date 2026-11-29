@@ -21,6 +21,7 @@ import com.example.finalsbackendjavaspringbootsmack.exception.ForbiddenException
 import com.example.finalsbackendjavaspringbootsmack.exception.ResourceNotFoundException;
 import com.example.finalsbackendjavaspringbootsmack.repository.ChatRoomRepository;
 import com.example.finalsbackendjavaspringbootsmack.repository.MessageRepository;
+import com.example.finalsbackendjavaspringbootsmack.repository.ModerationSettingRepository;
 import com.example.finalsbackendjavaspringbootsmack.repository.RoomMembershipRepository;
 
 @Service
@@ -34,6 +35,9 @@ public class RoomService {
 
     @Autowired
     private MessageRepository messageRepository;
+
+    @Autowired
+    private ModerationSettingRepository moderationSettingRepository;
 
     // C - Create (use case: Create Chat Room). The logged-in user becomes the owner.
     @Transactional
@@ -123,6 +127,7 @@ public class RoomService {
         ChatRoom room = findRoom(id);
         requireOwner(room, owner);
         messageRepository.deleteByRoom(room);
+        moderationSettingRepository.deleteByRoom(room);
         membershipRepository.deleteByRoom(room);
         chatRoomRepository.delete(room);
         return "Room " + id + " is successfully deleted!";
