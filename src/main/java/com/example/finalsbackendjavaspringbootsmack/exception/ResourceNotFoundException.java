@@ -1,4 +1,4 @@
-package com.smack.securewebchatroom.exception;
+package com.example.finalsbackendjavaspringbootsmack.exception;
 
 // 404 Not Found: the record does not exist
 public class ResourceNotFoundException extends RuntimeException {

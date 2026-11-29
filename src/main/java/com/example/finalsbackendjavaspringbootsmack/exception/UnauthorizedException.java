@@ -1,4 +1,4 @@
-package com.smack.securewebchatroom.exception;
+package com.example.finalsbackendjavaspringbootsmack.exception;
 
 // 401 Unauthorized: wrong login details
 public class UnauthorizedException extends RuntimeException {

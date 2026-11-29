@@ -1,3 +1,4 @@
+
 package com.example.finalsbackendjavaspringbootsmack.config;
 
 import org.springframework.beans.factory.annotation.Autowired;

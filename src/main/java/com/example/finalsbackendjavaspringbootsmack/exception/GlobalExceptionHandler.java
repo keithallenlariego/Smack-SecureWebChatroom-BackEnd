@@ -1,4 +1,4 @@
-package com.smack.securewebchatroom.exception;
+package com.example.finalsbackendjavaspringbootsmack.exception;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;

@@ -1,4 +1,4 @@
-package com.smack.securewebchatroom.exception;
+package com.example.finalsbackendjavaspringbootsmack.exception;
 
 // The JSON body sent back whenever something goes wrong.
 public class ErrorResponse {
