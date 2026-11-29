@@ -20,6 +20,7 @@ import com.example.finalsbackendjavaspringbootsmack.exception.BadRequestExceptio
 import com.example.finalsbackendjavaspringbootsmack.exception.ForbiddenException;
 import com.example.finalsbackendjavaspringbootsmack.exception.ResourceNotFoundException;
 import com.example.finalsbackendjavaspringbootsmack.repository.ChatRoomRepository;
+import com.example.finalsbackendjavaspringbootsmack.repository.FlaggedMessageRepository;
 import com.example.finalsbackendjavaspringbootsmack.repository.MessageRepository;
 import com.example.finalsbackendjavaspringbootsmack.repository.ModerationSettingRepository;
 import com.example.finalsbackendjavaspringbootsmack.repository.RoomMembershipRepository;
@@ -38,6 +39,9 @@ public class RoomService {
 
     @Autowired
     private ModerationSettingRepository moderationSettingRepository;
+
+    @Autowired
+    private FlaggedMessageRepository flaggedMessageRepository;
 
     // C - Create (use case: Create Chat Room). The logged-in user becomes the owner.
     @Transactional
@@ -126,6 +130,7 @@ public class RoomService {
     public String deleteRoom(Long id, User owner) {
         ChatRoom room = findRoom(id);
         requireOwner(room, owner);
+        flaggedMessageRepository.deleteByMessage_Room(room);
         messageRepository.deleteByRoom(room);
         moderationSettingRepository.deleteByRoom(room);
         membershipRepository.deleteByRoom(room);
