@@ -46,12 +46,18 @@ public class UserService {
         if (request.getBio() != null && request.getBio().length() > 255) {
             throw new BadRequestException("Bio can be at most 255 characters.");
         }
-        if (request.getDashboardTheme() != null && request.getDashboardTheme().length() > 20) {
-            throw new BadRequestException("Dashboard theme can be at most 20 characters.");
+        
+
+        if (request.getAccentColor() != null && request.getAccentColor().length() > 10) {
+            throw new BadRequestException("Accent color can be at most 10 characters.");
+        }
+        if (request.getDefaultRoomView() != null
+        && !request.getDefaultRoomView().equals("grid") && !request.getDefaultRoomView().equals("list")) {
+            throw new BadRequestException("Room view must be grid or list.");
         }
 
         user.updateProfile(request.getDisplayName(), request.getBio());
-        user.updateDashboardSettings(request.getDashboardTheme());
+        user.updateDashboardSettings(request.getAccentColor(), request.getDefaultRoomView(), request.getShowFlaggedCount());
         return userRepository.save(user);
     }
 

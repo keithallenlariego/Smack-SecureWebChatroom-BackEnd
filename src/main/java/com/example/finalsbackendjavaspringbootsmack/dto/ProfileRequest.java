@@ -5,7 +5,9 @@ public class ProfileRequest {
 
     private String displayName;
     private String bio;
-    private String dashboardTheme;
+    private String accentColor;
+    private String defaultRoomView;
+    private Boolean showFlaggedCount;
 
     public String getDisplayName() {
         return displayName;
@@ -23,11 +25,28 @@ public class ProfileRequest {
         this.bio = bio;
     }
 
-    public String getDashboardTheme() {
-        return dashboardTheme;
+    public String getAccentColor() {
+        return accentColor;
     }
 
-    public void setDashboardTheme(String dashboardTheme) {
-        this.dashboardTheme = dashboardTheme;
+    public void setAccentColor(String accentColor) {
+        this.accentColor = accentColor;
     }
+
+    public String getDefaultRoomView() {
+        return defaultRoomView;
+    }
+
+    public void setDefaultRoomView(String defaultRoomView) {
+        this.defaultRoomView = defaultRoomView;
+    }
+
+    public Boolean getShowFlaggedCount() {
+        return showFlaggedCount;
+    }
+
+    public void setShowFlaggedCount(Boolean showFlaggedCount) {
+        this.showFlaggedCount = showFlaggedCount;
+    }
+    
 }

@@ -103,10 +103,8 @@ public class MembershipService {
     }
 
     private RoomMembership findMembership(ChatRoom room, Long userId) {
-        User target = new User();
-        target.setUserId(userId);
-        return membershipRepository.findByRoomAndUser(room, target)
-                .orElseThrow(() -> new ResourceNotFoundException("User " + userId + " is not in this room."));
+    return membershipRepository.findByRoom_RoomIdAndUser_UserId(room.getRoomId(), userId)
+            .orElseThrow(() -> new ResourceNotFoundException("User " + userId + " is not in this room."));
     }
 
     // The person who created the room always stays its owner.

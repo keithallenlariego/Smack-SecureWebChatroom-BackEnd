@@ -37,11 +37,17 @@ public class User {
     @Column(length = 255)
     private String bio;
 
-    @Column(name = "dashboard_theme", length = 20)
-    private String dashboardTheme;
-
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    
+    @Column(name = "accent_color", nullable = false, length = 10)
+    private String accentColor = "#b5604a";      // same value as ACCENT_COLORS[0] in the frontend
+    @Column(name = "default_room_view", nullable = false, length = 4)
+    private String defaultRoomView = "grid";
+    @Column(name = "show_flagged_count", nullable = false)
+    private Boolean showFlaggedCount = true;
+
 
     public User() {
     }
@@ -56,11 +62,7 @@ public class User {
         }
     }
 
-    public void updateDashboardSettings(String dashboardTheme) {
-        if (dashboardTheme != null) {
-            this.dashboardTheme = dashboardTheme;
-        }
-    }
+
 
     public Long getUserId() {
         return userId;
@@ -110,13 +112,26 @@ public class User {
         this.bio = bio;
     }
 
-    public String getDashboardTheme() {
-        return dashboardTheme;
+    public void updateDashboardSettings(String accentColor, String defaultRoomView, Boolean showFlaggedCount) {
+        if (accentColor != null) {
+            this.accentColor = accentColor;
+        }
+        if (defaultRoomView != null) {
+            this.defaultRoomView = defaultRoomView;
+        }
+        if (showFlaggedCount != null) {
+            this.showFlaggedCount = showFlaggedCount;
+        }
     }
 
-    public void setDashboardTheme(String dashboardTheme) {
-        this.dashboardTheme = dashboardTheme;
-    }
+    public String getAccentColor() { return accentColor; }
+    public void setAccentColor(String accentColor) { this.accentColor = accentColor; }
+
+    public String getDefaultRoomView() { return defaultRoomView; }
+    public void setDefaultRoomView(String defaultRoomView) { this.defaultRoomView = defaultRoomView; }
+
+    public Boolean getShowFlaggedCount() { return showFlaggedCount; }
+    public void setShowFlaggedCount(Boolean showFlaggedCount) { this.showFlaggedCount = showFlaggedCount; }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;

@@ -58,7 +58,6 @@ public class AuthService {
         user.setEmail(email);
         user.setPasswordHash(PasswordHasher.hash(request.getPassword()));
         user.setDisplayName(isBlank(request.getDisplayName()) ? username : request.getDisplayName().trim());
-        user.setDashboardTheme("clay");
         user.setCreatedAt(LocalDateTime.now());
         return userRepository.save(user);
     }
