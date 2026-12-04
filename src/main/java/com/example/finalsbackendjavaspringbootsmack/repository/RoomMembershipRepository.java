@@ -24,4 +24,6 @@ public interface RoomMembershipRepository extends JpaRepository<RoomMembership, 
     void deleteByRoom(ChatRoom room);
 
     void deleteByUser(User user);
+
+    Optional<RoomMembership> findByRoom_RoomIdAndUser_UserId(Long roomId, Long userId);
 }
